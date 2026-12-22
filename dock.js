@@ -21,15 +21,12 @@
 .dk,.dk-shade{display:none}
 @media (max-width:820px){
 .dk-shade{position:fixed;inset:0;z-index:60;display:block;background:#04060d8c;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;touch-action:none}
-.dk{position:fixed;z-index:61;left:0;right:0;bottom:0;display:block;transform:translateY(calc(100% + 170px));visibility:hidden;transition:transform .5s cubic-bezier(.25,1.18,.4,1),visibility .5s;color:#04060d}
+.dk{position:fixed;z-index:61;left:0;right:0;bottom:0;display:block;transform:translateY(calc(100% + 20px));visibility:hidden;transition:transform .5s cubic-bezier(.25,1.18,.4,1),visibility .5s;color:#04060d}
 .dk::after{content:"";position:absolute;left:0;right:0;top:99%;height:80px;background:#fff}
 html.dk-open .dk-shade{opacity:1;visibility:visible}
 html.dk-open .dk{transform:translateY(var(--pull,0px));visibility:visible}
 .dk.drag{transition:none!important}
-.dk-girl{position:absolute;right:20px;bottom:calc(100% - 13px);width:118px;height:auto;pointer-events:none;transform-origin:50% 100%}
-html.dk-open .dk-girl{animation:dk-plop .7s .12s cubic-bezier(.3,1.5,.5,1) both}
-@keyframes dk-plop{from{transform:translateY(30px) scale(1.12,.72)}}
-.dk-card{position:relative;max-height:calc(100vh - 170px);max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain;padding:0 18px calc(20px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#fff}
+.dk-card{position:relative;max-height:calc(100vh - 110px);max-height:calc(100dvh - 60px);overflow-y:auto;overscroll-behavior:contain;padding:0 18px calc(20px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#fff}
 .dk-grab{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;height:62px;margin:0 -18px;padding:8px 10px 0 18px;background:#fff;touch-action:none;cursor:grab}
 .dk-grab::before{content:"";position:absolute;left:50%;top:9px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:#c3cffb}
 .dk-grab b{font:600 16px/1 "Special",sans-serif;color:#565d70}
@@ -45,21 +42,20 @@ html.dk-open .dk-girl{animation:dk-plop .7s .12s cubic-bezier(.3,1.5,.5,1) both}
 .dk-go{justify-content:center;margin-top:2px;padding:0;border-radius:13px;border-top:0;background:#1f33ff;color:#fff;font-size:15px;letter-spacing:-.04em;box-shadow:0 4px 0 #0c18a8}
 .dk-go:active{transform:translateY(3px);box-shadow:0 1px 0 #0c18a8}
 }
-@media (max-width:820px) and (max-height:700px){.dk-girl{width:92px}.dk-card{max-height:calc(100dvh - 112px)}.dk-pages>*{min-height:46px}.dk-secs button{min-height:44px}}
-@media (prefers-reduced-motion:reduce){.dk,.dk-shade,.dk-pill{transition:none}html.dk-open .dk-girl{animation:none}}
+@media (max-width:820px) and (max-height:700px){.dk-pages>*{min-height:46px}.dk-secs button{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.dk,.dk-shade{transition:none}}
 </style>`);
 
   const make = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
   const shade = make('<div class="dk-shade"></div>');
   const sheet = make(`<div class="dk" id="dock" role="dialog" aria-modal="true" aria-label="Menu" inert>
-    <img class="dk-girl" alt="" width="358" height="420" data-src="${base}share/menu-girl.webp">
     <div class="dk-card">
       <div class="dk-grab"><b>${spots.length ? 'On this page' : 'Go to'}</b><button class="dk-x" type="button" aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 3l14 14M17 3L3 17"/></svg></button></div>
       ${spots.length ? `<ul class="dk-secs">${spots.map((s, i) => `<li><button type="button" data-i="${i}">${s.name}</button></li>`).join('')}</ul>` : ''}
       <nav class="dk-pages" aria-label="Pages">${PAGES.map(([n, u]) => `<a href="${base}${u}"${u === path ? ' aria-current="page"' : ''}>${n}</a>`).join('')}<button class="dk-go" type="button">Start a project</button></nav>
     </div></div>`);
   document.body.append(shade, sheet);
-  const card = sheet.querySelector('.dk-card'), grab = sheet.querySelector('.dk-grab'), girl = sheet.querySelector('.dk-girl'), btns = [...sheet.querySelectorAll('.dk-secs button')];
+  const card = sheet.querySelector('.dk-card'), grab = sheet.querySelector('.dk-grab'), btns = [...sheet.querySelectorAll('.dk-secs button')];
   const burger = document.querySelector('.burger');
 
   // hold the page still behind the sheet without touching its scrolling (that can shift fixed bars on iPhones)
@@ -72,7 +68,6 @@ html.dk-open .dk-girl{animation:dk-plop .7s .12s cubic-bezier(.3,1.5,.5,1) both}
   }
   function show(e) {
     if (open) return; open = true; from = e?.currentTarget || burger;
-    if (!girl.src) girl.src = girl.dataset.src;
     mark(); card.scrollTop = 0; sheet.inert = false; sheet.style.removeProperty('--pull'); root.classList.add('dk-open');
     sheet.querySelector('.dk-x').focus({ preventScroll: true }); navigator.vibrate?.(8);
   }
