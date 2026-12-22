@@ -32,3 +32,16 @@
   };
   window.goWatch = s => { location.href = watchHref(s); };
 })();
+
+// Sound on phones. iPhones silence a page's small sounds when the side switch is on silent, start them paused, and pause them again
+// after a call or a trip to another app. Tell the phone this page plays media, and wake every sound on each tap.
+(() => {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const all = [];
+  class Awake extends AC {
+    constructor(...a) { super(...a); all.push(this); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} }
+  }
+  window.AudioContext = window.webkitAudioContext = Awake;
+  const wake = () => all.forEach(c => { if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {}); });
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(n => addEventListener(n, wake, { capture: true, passive: true }));
+})();

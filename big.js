@@ -24,22 +24,24 @@ const load = async f => {
   f.v.addEventListener('canplaythrough', () => { if (!calm) load(films[films.indexOf(f) + 1]); }, { once: true });
   f.v.preload = 'auto'; f.v.src = src(q); sync();
 };
+const go = (f, run) => { if (run && f.v.src) f.v.play().catch(() => {}); else f.v.pause(); };
 const sync = () => {
-  if (chosen && chosen.see < .5) { chosen = null; sound = false; } // scrolled away: sound goes off, it never jumps to another film
+  if (chosen && chosen.see < .15) { chosen = null; sound = false; } // scrolled away: sound goes off, it never jumps to another film
   const off = document.hidden || document.querySelector('dialog[open]');
   films.forEach(f => {
     const run = !off && !f.stop && f.see > 0;
     f.v.muted = !(sound && f === chosen);
     const loud = !f.v.muted;
+    if (!f.b) return go(f, run);
     f.b.setAttribute('aria-pressed', loud); f.b.setAttribute('aria-label', loud ? 'Turn sound off' : 'Turn sound on');
-    if (run && f.v.src) f.v.play().catch(() => {}); else f.v.pause();
+    go(f, run);
   });
 };
 const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const f = films.find(x => x.el === e.target); if (!f.stop) load(f); near.unobserve(e.target); } }), { rootMargin: '250% 0px' });
-const eye = new IntersectionObserver(es => { es.forEach(e => films.find(f => f.el === e.target).see = e.intersectionRatio); sync(); }, { threshold: [0, .02, .25, .5, .75, 1] });
+const eye = new IntersectionObserver(es => { es.forEach(e => films.find(f => f.el === e.target).see = e.intersectionRatio); sync(); }, { threshold: [0, .02, .15, .25, .5, .75, 1] });
 films.forEach(f => {
   near.observe(f.el); eye.observe(f.el);
-  f.b.onclick = () => { sound = f.v.muted; chosen = f; f.stop = false; load(f); sync(); };
+  if (f.b) f.b.onclick = () => { sound = f.v.muted; chosen = f; f.stop = false; load(f); sync(); };
 });
 box.addEventListener('click', e => e.stopPropagation()); // no site-wide click shortcut (open film, open page) reacts here
 document.addEventListener('visibilitychange', sync);

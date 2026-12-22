@@ -46,6 +46,26 @@ html.dk-open .dk{transform:translateY(var(--pull,0px));visibility:visible}
 @media (prefers-reduced-motion:reduce){.dk,.dk-shade{transition:none}}
 </style>`);
 
+  /* Touch screens: the top bar is part of the page, never pinned to the screen. iPhones have a fault (WebKit 297779) that drops
+     pinned bars into the middle of the page and leaves them there. So the bar lives at the very top of the page and scrolls away
+     with it; when someone scrolls up and stops, it is set down where they are. While the page moves it is always back at the top. */
+  const TOUCH = '(max-width:820px),(hover:none) and (pointer:coarse)';
+  document.head.insertAdjacentHTML('beforeend', `<style>@media ${TOUCH}{
+.nav{position:absolute!important;inset:0 0 auto!important;top:var(--nav-y,0px)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.cnav,.jump,.gal-bar,.slates{position:relative!important;top:auto!important}
+}</style>`);
+  const bar = document.querySelector('.nav'), touch = matchMedia(TOUCH);
+  let barY = 0, lastY = scrollY, up = false, rest = 0;
+  const place = y => { if (!bar || y === barY) return; barY = y; bar.style.setProperty('--nav-y', y + 'px'); };
+  const settle = () => { const y = Math.round(scrollY); if (touch.matches && up && y > bar.offsetHeight) place(y); };
+  if (bar) {
+    addEventListener('scroll', () => {
+      const y = scrollY; if (Math.abs(y - lastY) < 1) return;
+      up = y < lastY; lastY = y; place(0); clearTimeout(rest); rest = setTimeout(settle, 130);
+    }, { passive: true });
+    touch.addEventListener('change', () => place(0));
+  }
+
   const make = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
   const shade = make('<div class="dk-shade"></div>');
   const sheet = make(`<div class="dk" id="dock" role="dialog" aria-modal="true" aria-label="Menu" inert>
@@ -80,7 +100,7 @@ html.dk-open .dk{transform:translateY(var(--pull,0px));visibility:visible}
     // go straight there, then correct once things above have finished loading
     const go = () => { const y = Math.max(0, top(el) - 58); if (Math.abs(scrollY - y) > 6) scrollTo({ top: y, behavior: 'instant' }); };
     let moved = false; const stop = () => { moved = true; }; addEventListener('touchstart', stop, { once: true, passive: true });
-    go(); const t = setInterval(() => { if (moved || ++tries > 6) { clearInterval(t); removeEventListener('touchstart', stop); } else go(); }, 150);
+    go(); const t = setInterval(() => { if (moved || ++tries > 6) { clearInterval(t); removeEventListener('touchstart', stop); if (!moved) { up = true; settle(); } } else go(); }, 150);
     el.setAttribute('tabindex', '-1'); el.style.outline = 'none'; el.focus({ preventScroll: true });
   }
 

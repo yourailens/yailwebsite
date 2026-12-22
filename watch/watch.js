@@ -45,12 +45,14 @@ const frame = $('frame'), bar = $('bar'), v = F.yt ? tube(F.yt, $('v')) : $('v')
 /* a film hosted on YouTube, dressed up to answer like a normal <video>, so the player below works the same */
 function tube(id, box) {
   const O = 'https://www.youtube-nocookie.com', t = new EventTarget(), say = n => t.dispatchEvent(new Event(n));
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let f, st = -1, cur = 0, dur = F.d, mut = false, over = false, from = 0, met = false;
   const cmd = (func, args = []) => f?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
   const url = own => `${O}/embed/${id}?autoplay=${own ? 0 : 1}&controls=${own ? 1 : 0}&disablekb=1&fs=${own ? 1 : 0}&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&hl=en&enablejsapi=1&vq=hd2160&origin=${encodeURIComponent(location.origin)}`;
   function make() {
     if (!window.yailCookies?.ok()) return; // nothing loads from YouTube until the visitor says yes (cookies.js)
-    f = document.createElement('iframe'); f.src = url(); f.tabIndex = -1; f.title = document.querySelector('.wt-title').textContent;
+    if (IOS) frame.classList.add('raw'); // iPhones only start sound from a tap inside YouTube's own player
+    f = document.createElement('iframe'); f.src = url(IOS); f.tabIndex = -1; f.title = document.querySelector('.wt-title').textContent;
     f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin';
     f.addEventListener('load', () => {
       f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'wt' }), '*');

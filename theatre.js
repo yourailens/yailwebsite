@@ -8,6 +8,8 @@ const hall = $('hall'), screen = $('th-screen'), snd = $('th-sound'), playB = $(
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ID = 'HYqvkOjs8Mg', ORIGIN = 'https://www.youtube-nocookie.com';
 let frame = null, ready = false, muted = true, on = false, wantPlay = !calm, dur = 0, cur = 0, state = -1, scrubbing = false;
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let raw = false; // true once YouTube's own player has taken over
 const cmd = (func, args = []) => frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
 const tell = what => dispatchEvent(new CustomEvent('theatre', { detail: what })); // the crew in the seats reacts (crowd.js)
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -59,9 +61,18 @@ drape.addEventListener('click', () => { if (!wantPlay) playB.click(); });
 locked();
 addEventListener('yail-cookies', () => {
   if (ok()) { const b = hall.getBoundingClientRect(); if (wantPlay && b.top < innerHeight * 2.5 && b.bottom > 0) load(); }
-  else if (frame) { frame.remove(); frame = null; ready = false; state = -1; dur = cur = 0; screen.classList.remove('live', 'shut'); paint(); }
+  else if (frame) { frame.remove(); frame = null; raw = false; screen.classList.remove('raw'); hall.classList.remove('yt-own'); ready = false; state = -1; dur = cur = 0; screen.classList.remove('live', 'shut'); paint(); }
   locked();
 });
+/* iPhones refuse sound unless the tap lands inside YouTube's own player, so the sound button swaps that player in at the same moment
+   of the film: one tap on it and the film plays with sound. Our own bar steps aside. */
+function handOver() {
+  raw = true; const at = Math.floor(held ?? cur); wantPlay = false; [queue, opener, safety].forEach(clearTimeout); frame?.remove(); ready = false;
+  screen.classList.remove('live', 'shut', 'resting'); screen.classList.add('raw'); hall.classList.add('yt-own');
+  frame = document.createElement('iframe'); frame.title = 'Art Through the Lens of AI, 4K film'; frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+  frame.allowFullscreen = true; frame.src = `${ORIGIN}/embed/${ID}?autoplay=0&controls=1&rel=0&playsinline=1&iv_load_policy=3&hl=en&start=${at}`;
+  screen.append(frame); tell('sound');
+}
 function load() {
   if (frame || !ok()) return;
   frame = document.createElement('iframe');
@@ -77,7 +88,7 @@ function load() {
   screen.appendChild(frame);
 }
 addEventListener('message', e => {
-  if (!frame || e.source !== frame.contentWindow) return;
+  if (raw || !frame || e.source !== frame.contentWindow) return;
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   const info = d?.info; if (!info) return;
   if (typeof info.duration === 'number' && info.duration) dur = info.duration;
@@ -98,7 +109,7 @@ function paint() {
 }
 playB.addEventListener('click', () => { if (ask()) return; load(); if (rolling()) { wantPlay = false; pause(); tell('pause'); } else { wantPlay = true; resume(held ?? cur); tell('play'); } paint(); });
 snd.addEventListener('click', () => {
-  if (ask()) return; load(); muted = !muted; cmd(muted ? 'mute' : 'unMute'); if (!muted) { heard = performance.now(); if (!wantPlay || state !== 1) { wantPlay = true; resume(held ?? cur); } }
+  if (ask()) return; if (IOS) return handOver(); load(); muted = !muted; cmd(muted ? 'mute' : 'unMute'); if (!muted) { heard = performance.now(); if (!wantPlay || state !== 1) { wantPlay = true; resume(held ?? cur); } }
   snd.setAttribute('aria-pressed', String(!muted)); snd.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off'); tell(muted ? 'mute' : 'sound');
 });
 seek.addEventListener('input', () => { scrubbing = true; seek.style.setProperty('--p', seek.value / 10 + '%'); if (dur) time.textContent = `${fmt(seek.value / 1000 * dur)} / ${fmt(dur)}`; });
