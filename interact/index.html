@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Interact. YourAILens Studios</title>
+<meta name="description" content="An AI film studio in Bangalore. Turn the dial from sketch to anime to clay to 3D, then make it real.">
+<link rel="preload" as="image" type="image/avif" href="img/sketch.avif" media="(min-aspect-ratio: 74/100)" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" href="img/sketch-tall.avif" media="(max-aspect-ratio: 74/100)" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/archivo.woff2" crossorigin>
+<link rel="preconnect" href="https://yourailens.s3.ap-south-1.amazonaws.com">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta property="og:title" content="YourAILens Studios. We make it real.">
+<!-- share -->
+<link rel="canonical" href="https://www.yailstudios.com/interact/">
+<meta property="og:url" content="https://www.yailstudios.com/interact/">
+<meta property="og:site_name" content="YourAILens Studios">
+<meta property="og:description" content="An AI film studio in Bangalore. Turn the dial from sketch to anime to clay to 3D, then make it real.">
+<meta property="og:image" content="https://www.yailstudios.com/og-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<meta name="theme-color" content="#e9e9e7">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body data-style="0">
+
+<main id="stage" class="stage">
+  <div class="view" id="view">
+    <div class="layer" data-n="sketch"></div>
+    <div class="layer" data-n="anime"></div>
+    <div class="layer" data-n="clay"></div>
+    <div class="layer" data-n="soft"></div>
+    <div class="layer" data-n="real"></div>
+  </div>
+  <div class="scrim"></div>
+  <div class="ray" id="ray"></div>
+  <div class="flash" id="flash"></div>
+
+  <h1 class="line" id="line" aria-live="polite"><span class="make">We draw</span> <span class="it">it</span></h1>
+
+  <div class="after" id="after">
+    <button class="btn solid" data-film="wild-wild-west">Watch the film</button>
+    <button class="btn" data-open="brief">Start a project</button>
+  </div>
+
+  <p class="hint" id="hint"><span class="h1">Turn the dial.</span> <span class="h2">Hold the centre to make her real.</span></p>
+
+  <div class="dial" id="dial">
+    <svg class="ring" viewBox="-250 -250 500 500" aria-hidden="true">
+      <defs>
+        <radialGradient id="g1" r=".5"><stop offset=".66" stop-color="#050608"/><stop offset=".72" stop-color="#16181d"/><stop offset=".95" stop-color="#0c0d11"/><stop offset="1" stop-color="#2d3038"/></radialGradient>
+        <path id="arc" d="M0 197A197 197 0 1 1 .01 197" />
+      </defs>
+      <circle r="246" fill="url(#g1)"/>
+      <circle r="245" fill="none" stroke="#fff" stroke-opacity=".16"/>
+      <g id="ticks"></g>
+      <g id="labels"></g>
+    </svg>
+    <div class="knob">
+      <svg class="knurl" id="knurl" viewBox="-170 -170 340 340" aria-hidden="true"></svg>
+      <div class="edge"></div>
+      <div class="face"></div>
+      <div class="pointer" id="pointer"><i></i></div>
+    </div>
+    <svg class="charge" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="92" class="t"/><circle r="92" class="c" id="charge" pathLength="100"/></svg>
+    <button class="core" id="core" aria-label="Hold to make it real">
+      <svg viewBox="0 0 147 126" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H147V126H0Z M16 112 L50 14 H66 L100 112 H82 L58 38 L34 112 Z M114 14 H131 V112 H114 Z"/></svg>
+    </button>
+    <div class="slider" id="slider" role="slider" tabindex="0" aria-label="Reality dial" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="Sketch"></div>
+    <div class="stops" id="stops"></div>
+  </div>
+
+  <button class="sound" id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg></button>
+</main>
+
+<header class="nav">
+  <a class="logo" href="../" aria-label="YourAILens Studios, home">
+    <svg viewBox="0 -14 337 126" aria-hidden="true"><path d="M0 0H20L46 38L72 0H92L55 56V98H37V56Z"/><path fill-rule="evenodd" d="M106 -14H253V112H106Z M122 98 L156 0 H172 L206 98 H188 L164 24 L140 98 ZM220 0 H237 V98 H220 Z"/><path transform="translate(267)" d="M0 0H17V82H70V98H0Z"/></svg>
+  </a>
+  <nav><button class="cta" data-open="brief">Start a project</button></nav>
+</header>
+
+<dialog id="brief" class="panel brief" aria-labelledby="t-brief">
+  <div class="bar"><h2 id="t-brief">What should we make real?</h2><button class="close" aria-label="Close">Close</button></div>
+  <form id="form">
+    <label for="idea">Your idea</label>
+    <textarea id="idea" rows="4" required placeholder="A standoff at a petrol pump, but they draw phones."></textarea>
+    <label for="who">Your name and company</label>
+    <input id="who" autocomplete="name" required>
+    <div class="row"><button class="btn solid">Write the email</button><a href="https://instagram.com/yourailens" target="_blank" rel="noopener">Instagram</a></div>
+    <p>This opens your email app with the message filled in, ready to send to imagine@yailstudios.com. <a style="text-decoration:underline" href="../contact/">Or use the contact page</a></p>
+  </form>
+</dialog>
+
+<noscript><style>.dial,.hint,.sound{display:none}</style></noscript>
+<script src="../guard.js?v=2" defer></script>
+<script src="app.js?v=4" defer></script>
+</body>
+</html>

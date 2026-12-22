@@ -1,0 +1,1 @@
+{"headers": [{"source": "/(interact/img|pages|share|fonts|films|cast|home|about/fall)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=2592000"}]}]}

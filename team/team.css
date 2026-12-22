@@ -1,0 +1,131 @@
+/* Team page: crew passes hanging on lanyards from one rail. Drag a pass to swing it. */
+.tm{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding:calc(76px + clamp(36px,6svh,72px)) var(--pad) clamp(56px,8svh,96px)}
+.tm-head{max-width:900px}
+.tm-head h1{font:400 clamp(44px,6.4vw,104px)/.92 "Special Expanded",sans-serif;letter-spacing:-.06em;color:var(--black)}
+.tm-head p{margin-top:18px;max-width:560px;font:400 clamp(18px,1.5vw,24px)/1.35 Tinos,"Times New Roman",Times,serif;color:#2a3144}
+
+.crew-row{position:relative;margin-top:clamp(48px,7svh,88px)}
+.crew-row h2{font:600 15px/1 Special,sans-serif;color:var(--grey);letter-spacing:.01em}
+.badges{--g:clamp(14px,2vw,32px);list-style:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:var(--g);row-gap:28px;margin-top:22px}
+.founders .badges{--g:clamp(24px,6vw,120px);grid-template-columns:repeat(2,minmax(0,340px));justify-content:center}
+/* the rail the lanyards hang from: each pass brings its own piece, so the rail follows every row */
+.hang{position:relative;padding-top:6px}
+.hang::before{content:"";position:absolute;top:0;left:calc(var(--g) / -2);right:calc(var(--g) / -2);height:8px;background:linear-gradient(#2a3dff,#1626c9);box-shadow:0 4px 0 #0c18a8}
+.hang:first-child::before{left:0;border-radius:8px 0 0 8px}
+.hang:last-child::before{right:0;border-radius:0 8px 8px 0}
+
+.badge{position:relative;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;will-change:transform;touch-action:pan-y;cursor:grab}
+.badge.held{cursor:grabbing}
+.lanyard{display:block;width:16px;height:var(--l);background:repeating-linear-gradient(180deg,#1f33ff 0 10px,#3346ff 10px 20px);border-radius:0 0 3px 3px;box-shadow:inset 0 0 0 1.5px #0c18a8;position:relative;z-index:1}
+.lanyard::before{content:"";position:absolute;left:50%;top:-6px;width:22px;height:12px;translate:-50% 0;border-radius:6px;background:#0c18a8}
+
+.pass{position:relative;width:100%;max-width:300px;margin-top:-4px;padding:26px 16px 18px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dfff,0 18px 30px -12px #0b1a6a40;text-align:center;user-select:none;-webkit-user-select:none}
+.founders .pass{max-width:340px}
+.clip{position:absolute;left:50%;top:-12px;width:46px;height:22px;translate:-50% 0;border-radius:8px;background:linear-gradient(#e9edff,#c7d0f5);box-shadow:inset 0 0 0 1.5px #aab6ec}
+.clip::after{content:"";position:absolute;left:50%;top:13px;width:22px;height:4px;translate:-50% 0;border-radius:3px;background:#fff;box-shadow:inset 0 0 0 1px #aab6ec}
+.pass-top{display:flex;justify-content:space-between;align-items:center;font:600 13px/1 Special,sans-serif;color:var(--blue)}
+.pass-logo svg{display:block;height:16px;width:auto;fill:var(--black)}
+
+.ph{position:relative;margin-top:14px;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#8fa0ff,#1f33ff 62%,#0c18a8)}
+.ph::before{content:attr(data-i);position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(48px,5vw,84px)/1 "Special Expanded",sans-serif;letter-spacing:-.06em;color:#fff}
+.ph img{position:relative;display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
+
+.pass h3{margin-top:16px;font:400 clamp(19px,1.5vw,24px)/1.02 "Special Expanded",sans-serif;letter-spacing:-.05em;color:var(--black)}
+.founders .pass h3{font-size:clamp(22px,1.9vw,30px)}
+.role{margin-top:7px;font:400 17px/1.25 Tinos,"Times New Roman",Times,serif;color:#2a3144}
+.in{display:inline-flex;align-items:center;gap:7px;margin-top:14px;height:38px;padding:0 14px;border-radius:10px;background:var(--paper);box-shadow:inset 0 0 0 1.5px #d5dfff;font:600 14px/1 Special,sans-serif;color:var(--black);transition:background .2s,color .2s}
+.in svg{width:15px;height:15px;fill:currentColor}
+.in:is(:hover,:focus-visible){background:var(--blue);color:#fff}
+
+/* popcorn strip (same as the Vault) */
+.vend{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(16px,2.4vw,36px);margin-top:clamp(64px,9svh,110px);padding:0 clamp(20px,3vw,44px) 0 clamp(8px,1.4vw,20px);border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dfff}
+.vend img{height:clamp(150px,14vw,210px);width:auto;margin-top:-34px;filter:drop-shadow(0 12px 14px #0b1a6a26)}
+.vend h2{font:400 clamp(24px,2.4vw,40px)/1 "Special Expanded",sans-serif;letter-spacing:-.05em}
+.vend p{margin-top:8px;font:400 clamp(16px,1.2vw,20px)/1.3 Tinos,"Times New Roman",Times,serif;color:#2a3144}
+.vend-act{display:flex;align-items:center;gap:18px}
+.vend-go{height:52px;padding:0 22px;border-radius:12px;background:var(--blue);color:#fff;font-size:17px;font-weight:600;box-shadow:0 5px 0 #0c18a8;transition:transform .15s var(--pop)}
+.vend-go:hover{transform:translateY(-2px)}
+.vend-go:active{transform:translateY(3px);box-shadow:0 2px 0 #0c18a8}
+.vend-back{font-weight:600;color:var(--black);text-decoration:underline;text-underline-offset:4px}
+
+@media (max-width:1023px){
+  .badges{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hang:nth-child(odd)::before{left:0;border-radius:8px 0 0 8px}
+  .hang:nth-child(even)::before{right:0;border-radius:0 8px 8px 0}
+}
+@media (max-width:600px){
+  .founders .badges{gap:14px}
+  .pass{padding:22px 10px 14px;border-radius:16px}
+  .pass-top{font-size:11px}.pass-logo svg{height:12px}
+  .role{font-size:15px}
+  .in{height:34px;padding:0 10px;font-size:12.5px}
+  .vend{grid-template-columns:auto minmax(0,1fr);padding:0 18px 20px 4px}.vend-act{grid-column:1/-1;margin-left:14px}.vend img{height:130px}
+}
+.ph::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px #0b1a6a1f;pointer-events:none}
+
+/* backdrop: a crew-room pegboard under stage lights */
+body.team{background:transparent;position:relative}
+.tm-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(60% 50% at 85% 0%,#c9d3ff 0%,#c9d3ff00 70%),
+    radial-gradient(50% 45% at 0% 100%,#dbe2ff 0%,#dbe2ff00 70%),
+    var(--paper)}
+.tm-bg::after{content:"";position:absolute;inset:auto -10% -18% -10%;height:46%;background:radial-gradient(50% 60% at 50% 100%,#1f33ff1f,#1f33ff00 70%)}
+.spot{position:absolute;top:-2%;width:34vw;height:min(120%,1400px);margin-left:-17vw;background:linear-gradient(180deg,#ffffffe6 0%,#ffffff80 35%,#fff0 78%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);transform-origin:50% 0;animation:spot 18s ease-in-out infinite alternate;mix-blend-mode:soft-light}
+.spot.one{left:22%;--r:-7deg}
+.spot.two{left:58%;--r:5deg;animation-delay:-6s;animation-duration:22s}
+.spot.three{left:88%;--r:9deg;animation-delay:-11s;animation-duration:26s}
+.spot{background:linear-gradient(180deg,#fff 0%,#ffffffa0 30%,#fff0 75%);mix-blend-mode:normal;opacity:.55}
+@keyframes spot{from{transform:rotate(var(--r))}to{transform:rotate(calc(var(--r) * -1))}}
+@media (prefers-reduced-motion:reduce){.spot{animation:none;transform:rotate(var(--r))}}
+
+
+/* pull-and-fling: the lanyard stretches, the pass flies */
+.badge{touch-action:none}
+.lanyard{transform-origin:50% 0}
+.pass{transform-origin:50% 0}
+.hang.flying{z-index:5}
+@media (pointer:coarse){.badge{touch-action:pan-y}.badge .ph,.badge .lanyard,.badge .clip{touch-action:none}}
+
+/* faint film-crew icons scattered behind the passes */
+.wm{position:absolute;aspect-ratio:1;height:auto;fill:#1f33ff;opacity:.04;transform:rotate(var(--r))}
+@media (max-width:600px){.wm{scale:.55}}
+.tm{overflow-x:clip}
+
+/* the blank pass: type a name, pick a role, go to the careers page */
+.join{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,6vw,110px);align-items:center;margin-top:clamp(72px,11svh,130px)}
+.join .badges{grid-template-columns:minmax(0,1fr);margin-top:0}
+.join .hang::before{left:0;right:0;border-radius:8px}
+.join .pass{max-width:330px}
+.crew-row.join h2{font:400 clamp(38px,4.9vw,80px)/.94 "Special Expanded",sans-serif;letter-spacing:-.06em;color:var(--black)}
+.join-say>p{margin-top:14px;font:400 clamp(18px,1.5vw,24px)/1.35 Tinos,"Times New Roman",Times,serif;color:#2a3144}
+.join-name{display:block;margin-top:clamp(22px,3.4svh,36px)}
+.join-name span,.join-roles legend{display:block;padding:0;font:600 15px/1 Special,sans-serif;color:var(--grey)}
+.join-name input{width:100%;max-width:520px;margin-top:6px;padding:8px 0 10px;border:0;border-bottom:3px solid var(--blue);border-radius:0;background:none;font:400 clamp(26px,2.6vw,42px)/1.1 "Special Expanded",sans-serif;letter-spacing:-.05em;color:var(--blue);outline:0}
+.join-name input::placeholder{color:#8f9bc9;opacity:1}
+.join-name input:focus{border-bottom-color:var(--black)}
+.join-roles{border:0;padding:0;margin:26px 0 0;min-width:0}
+.join-roles div{display:flex;flex-wrap:wrap;gap:8px;max-width:520px;margin-top:12px}
+.join-roles label{position:relative;cursor:pointer}
+.join-roles input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.join-roles span{display:block;padding:12px 16px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #c3cffb;font:600 16px/1 Special,sans-serif;transition:background .15s,color .15s,transform .25s var(--pop)}
+.join-roles label:hover span{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.join-roles input:checked+span{background:var(--blue);color:#fff;transform:scale(1.04)}
+.join-roles input:focus-visible+span{outline:3px solid var(--black);outline-offset:2px}
+.join-go{display:inline-flex;align-items:center;height:60px;margin-top:28px;padding:0 26px;border-radius:12px;background:var(--black);color:#fff;font:400 19px/1 "Special Expanded",sans-serif;letter-spacing:-.04em;transition:background .2s,transform .15s var(--pop)}
+.join-go:hover{background:var(--blue);transform:translateY(-2px)}.join-go:active{transform:translateY(2px)}
+.pass.blank .ph{background:var(--paper)}
+.pass.blank .ph::after{box-shadow:none;border:2px dashed #8fa0ff}
+.pass.blank .ph svg{position:absolute;inset:0;width:100%;height:100%;fill:#d5dfff}
+.pass.blank .ph::before{z-index:1}
+.pass.blank h3,.pass.blank .role{overflow-wrap:anywhere;color:#7480a8}
+.join .pass h3{font-size:clamp(22px,1.9vw,30px)}
+.pass.blank.named .ph{background:radial-gradient(120% 90% at 30% 20%,#8fa0ff,#1f33ff 62%,#0c18a8)}
+.pass.blank.named .ph svg{opacity:0}.pass.blank.named .ph::after{border-color:#0000}
+.join .pass.named .ph::before{font-size:clamp(84px,9vw,140px)}
+.pass.blank.named h3{color:var(--black)}.pass.blank.rolled .role{color:#2a3144}
+@media (max-width:820px){
+  .join{grid-template-columns:1fr;gap:40px}
+  .join .badges{order:-1}.join .pass{max-width:270px}
+  .join-go{width:100%;justify-content:center}
+}

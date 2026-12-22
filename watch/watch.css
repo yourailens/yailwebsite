@@ -1,0 +1,155 @@
+/* Watch pages: one shareable page per film. The film first, then its ticket (tear the stub to share). */
+.wt{box-sizing:border-box;width:100%;min-width:0;max-width:1440px;margin:0 auto;padding:96px var(--pad) clamp(64px,9svh,110px)}
+
+.wt-crumb{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:18px;font-size:14px;color:var(--grey)}
+.wt-crumb a{flex:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dfff;color:var(--black);font-weight:600;transition:background .2s,color .2s,box-shadow .2s}
+.wt-crumb a::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateX(2px) rotate(45deg)}
+.wt-crumb a:hover{background:var(--blue);color:#fff;box-shadow:none}
+.wt-crumb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- stage: wide and 4:3 films sit on top, the info below ---------- */
+.wt-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,3.4svh,40px)}
+.wt-screen{display:flex;justify-content:center;min-width:0}
+.frame{position:relative;width:min(100%,calc((100svh - 190px) * var(--ar)));aspect-ratio:var(--ar);overflow:hidden;border-radius:22px;background:var(--black);box-shadow:0 34px 70px -34px #0b1a6a99,0 0 0 1px #0b1a6a14}
+.frame video,.frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--black)}
+.frame>img{transition:opacity .35s}
+.frame.started>img{opacity:0;pointer-events:none}
+
+.wt-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px);grid-template-areas:"title ticket" "line ticket" "facts ticket";column-gap:clamp(24px,5vw,90px);align-items:start}
+.wt-title{grid-area:title;font:400 clamp(44px,6.4vw,112px)/.86 "Special Expanded",sans-serif;letter-spacing:-.055em;color:var(--black);text-wrap:balance}
+.wt-line{grid-area:line;margin-top:18px;max-width:34em;font:400 clamp(18px,1.45vw,23px)/1.35 Tinos,"Times New Roman",Times,serif;color:#2a3144}
+.wt-facts{grid-area:facts;list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.wt-facts li{height:34px;padding:0 14px;display:inline-flex;align-items:center;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dfff;font-size:14px;color:var(--black)}
+.wt-facts li:first-child{background:var(--blue);color:#fff;box-shadow:none;font-variant-numeric:tabular-nums}
+
+/* ---------- tall films: the phone-shaped film on the left, everything else beside it ---------- */
+.is-tall .wt-stage{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:clamp(32px,6vw,110px)}
+.is-tall .frame{width:auto;height:min(calc(100svh - 170px),900px);max-width:100%}
+.is-tall .wt-info{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "line" "facts" "ticket"}
+.is-tall .ticket{margin-top:34px}
+
+/* ---------- the ticket ---------- */
+.ticket{grid-area:ticket;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 88px;max-width:460px;filter:drop-shadow(0 18px 22px #0b1a6a30)}
+.tk-main,.tk-stub{--n:radial-gradient(circle 11px at var(--x) 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at var(--x) 100%,#0000 97%,#000) bottom/100% 51% no-repeat;-webkit-mask:var(--n);mask:var(--n)}
+.tk-main{--x:100%;position:relative;min-height:176px;padding:20px 22px 18px 24px;border-radius:18px 0 0 18px;background:var(--blue);color:#fff;display:flex;flex-direction:column}
+.tk-k{font-size:13px;color:#c3cbff}
+.tk-t{margin-top:10px;font:400 clamp(22px,1.9vw,28px)/.98 "Special Expanded",sans-serif;letter-spacing:-.045em;text-wrap:balance}
+.tk-s{margin-top:auto;padding-top:16px;display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:#c3cbff;transition:opacity .2s}
+.tk-s span{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;color:#fff}
+.tk-done{position:absolute;left:24px;right:16px;bottom:16px;font:400 15px/1.2 "Special Expanded",sans-serif;letter-spacing:-.02em;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s var(--pop)}
+.ticket.said .tk-done{opacity:1;transform:none}
+.ticket.said .tk-s{opacity:0}
+.tk-stub{--x:0;position:relative;display:grid;place-items:center;border-radius:0 18px 18px 0;background:#fff;color:var(--blue);cursor:grab;touch-action:none;transform-origin:0 100%;transition:transform .5s var(--ease),opacity .4s}
+.tk-cut{position:absolute;left:0;top:14px;bottom:14px;border-left:2.5px dashed #b9c4ff}
+.tk-txt{writing-mode:vertical-rl;transform:rotate(180deg);font:400 16px/1 "Special Expanded",sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.tk-stub:hover{background:#eef2ff}
+.tk-stub:active{cursor:grabbing}
+.tk-stub:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.ticket.torn .tk-stub{transform:translate(26px,90px) rotate(24deg);opacity:0;transition:transform .55s cubic-bezier(.3,.1,.6,1),opacity .45s .1s}
+.ticket.grow .tk-stub{animation:grow .45s var(--pop)}
+@keyframes grow{from{transform:scaleX(.2);opacity:0}}
+
+/* ---------- player ---------- */
+.big-play{position:absolute;z-index:3;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 6px 0 var(--blue),0 18px 40px #04060d66;transition:transform .2s var(--pop),opacity .2s}
+.big-play svg{width:26px;height:26px;fill:var(--blue);margin-left:4px}
+.big-play:hover{transform:translateY(-2px) scale(1.04)}
+.big-play:active{transform:translateY(4px);box-shadow:0 2px 0 var(--blue)}
+.frame.playing .big-play,.frame.ended .big-play{opacity:0;pointer-events:none}
+.ctrl{position:absolute;z-index:3;inset:auto 0 0 0;padding:48px 16px 16px;display:flex;align-items:center;gap:10px;background:linear-gradient(0deg,#04060de6,#04060d99 45%,transparent);opacity:0;transition:opacity .25s}
+.frame.started .ctrl{opacity:1}
+.frame.playing.idle .ctrl,.frame.ended .ctrl{opacity:0;pointer-events:none}
+.frame.playing.idle{cursor:none}
+.cb{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#ffffff26;transition:background .15s}
+.cb:hover{background:var(--blue)}
+.cb svg{width:14px;height:14px;fill:#fff}
+.sprocket{position:relative;flex:1;height:6px;border-radius:6px;cursor:pointer;background:#ffffff40;touch-action:none}
+.sprocket::before{content:"";position:absolute;inset:-12px 0}
+.sprocket i{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;background:#fff}
+.sprocket b{position:absolute;top:50%;left:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #1f33ff88}
+.tc{font-size:12.5px;color:#ffffffd9;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* end of the film: the next one counts down */
+.endcard{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;background:#04060de0;color:#fff;text-align:center;animation:fade .3s}
+.endcard[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.end-k{font-size:14px;color:var(--sky)}
+.end-film{position:relative;display:flex;align-items:center;gap:16px;max-width:min(560px,100%);padding:10px 22px 10px 10px;border-radius:18px;background:#ffffff14;text-align:left;transition:background .2s}
+.end-film:hover{background:#ffffff24}
+.end-film img{flex:none;width:clamp(110px,14vw,170px);aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.end-film b{display:block;font:400 clamp(17px,1.5vw,22px)/1.05 "Special Expanded",sans-serif;letter-spacing:-.04em}
+.end-film i{display:block;margin-top:6px;font-style:normal;font-size:13px;color:#ffffffb3}
+.end-ring{position:absolute;right:-14px;top:-14px;width:44px;height:44px;transform:rotate(-90deg)}
+.end-ring circle{fill:var(--blue);stroke:#ffffff33;stroke-width:3}
+.end-ring #end-arc{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:119.4;stroke-dashoffset:119.4;stroke-linecap:round}
+.endcard.run #end-arc{animation:ring 6s linear forwards}
+@keyframes ring{to{stroke-dashoffset:0}}
+.end-act{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.end-act button{height:42px;padding:0 18px;border-radius:99px;font-size:15px;font-weight:600}
+.end-again{background:#fff;color:var(--black)}
+.end-stay{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff55}
+.is-tall .end-film{flex-direction:column;text-align:center;padding:10px 10px 16px}
+.is-tall .end-film img{width:100%}
+
+/* ---------- up next ---------- */
+.wt-next{margin-top:clamp(64px,9svh,110px)}
+.wt-next h2{font:400 clamp(28px,2.6vw,42px)/1 "Special Expanded",sans-serif;letter-spacing:-.05em}
+.wt-rail{list-style:none;margin:20px calc(var(--pad) * -1) 0;padding:6px var(--pad) 14px;display:grid;grid-auto-flow:column;grid-auto-columns:clamp(220px,21vw,300px);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);scrollbar-width:none}
+.wt-rail::-webkit-scrollbar{display:none}
+.wt-rail li{scroll-snap-align:start}
+.wt-card{display:block;color:var(--black)}
+.wt-th{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:var(--black);transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.wt-th img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:transform .5s var(--ease)}
+.wt-len{position:absolute;right:8px;bottom:8px;height:24px;padding:0 8px;display:inline-flex;align-items:center;border-radius:8px;background:#04060dcc;color:#fff;font-size:12px;font-variant-numeric:tabular-nums}
+.wt-card:hover .wt-th{transform:translateY(-4px);box-shadow:0 18px 30px -18px #0b1a6a88}
+.wt-card:hover .wt-th img{transform:scale(1.04)}
+.wt-card b{display:block;margin-top:10px;font:400 16px/1.1 "Special Expanded",sans-serif;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s}
+.wt-card:hover b{color:var(--blue)}
+.wt-card>span:last-child{display:block;margin-top:4px;font-size:13.5px;color:var(--grey)}
+
+/* ---------- end strip ---------- */
+.vend{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(16px,2.4vw,36px);margin-top:clamp(72px,10svh,120px);padding:0 clamp(20px,3vw,44px) 0 clamp(8px,1.4vw,20px);border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dfff}
+.vend img{height:clamp(150px,14vw,210px);width:auto;margin-top:-34px;filter:drop-shadow(0 12px 14px #0b1a6a26)}
+.vend h2{font:400 clamp(24px,2.4vw,40px)/1 "Special Expanded",sans-serif;letter-spacing:-.05em}
+.vend p{margin-top:8px;font:400 clamp(16px,1.2vw,20px)/1.3 Tinos,"Times New Roman",Times,serif;color:#2a3144}
+.vend-act{display:flex;flex-wrap:wrap;gap:10px}
+.vend-go,.vend-back{height:52px;padding:0 22px;border-radius:12px;font-size:17px;font-weight:600;display:inline-grid;place-items:center;transition:transform .15s var(--pop)}
+.vend-go{background:var(--blue);color:#fff;box-shadow:0 5px 0 #0c18a8}
+.vend-back{background:var(--paper);color:var(--black);box-shadow:inset 0 0 0 1.5px #d5dfff}
+.vend-go:hover,.vend-back:hover{transform:translateY(-2px)}
+
+/* ---------- tablets and phones ---------- */
+@media (max-width:900px){
+  .wt-info{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "line" "facts" "ticket"}
+  .ticket{margin-top:30px}
+  .is-tall .wt-stage{grid-template-columns:minmax(0,1fr)}
+  .is-tall .frame{height:min(calc(100svh - 190px),720px)}
+}
+@media (max-width:600px){
+  .wt{padding-top:84px}
+  .frame{border-radius:16px;width:100%}
+  .is-tall .frame{width:auto;height:min(calc(100svh - 170px),640px)}
+  .big-play{width:68px;height:68px;margin:-34px 0 0 -34px}
+  .ctrl{padding:40px 10px 10px;gap:6px}
+  .cb{width:34px;height:34px}
+  .wt-title{font-size:clamp(38px,11vw,56px)}
+  .ticket{grid-template-columns:minmax(0,1fr) 76px}
+  .tk-main{min-height:160px}
+  .vend{grid-template-columns:auto minmax(0,1fr);padding:0 18px 20px 4px}
+  .vend-act{grid-column:1/-1;margin-left:14px}
+  .vend img{height:130px}
+}
+@media (prefers-reduced-motion:reduce){.wtp *{transition:none!important;animation:none!important}}
+.wt-card>span:last-child{font-family:Tinos,"Times New Roman",Times,serif;font-weight:400}
+
+/* films hosted on YouTube: only our own controls show; the poster stays until the picture really moves */
+.yt{position:absolute;inset:0;background:var(--black);cursor:pointer}
+/* the embed is taller than the frame: the film keeps its full size and YouTube's title and link bars fall outside */
+.yt iframe{position:absolute;left:0;top:-150px;width:100%;height:calc(100% + 300px);border:0;pointer-events:none}
+.frame.tube.started:not(.live)>img{opacity:1}
+.frame.tube.started:not(.live) .ctrl{opacity:0}
+.frame.tube.started:not(.live) .big-play{animation:yt-wait .8s ease-in-out infinite alternate}
+@keyframes yt-wait{to{transform:scale(.9)}}
+.frame.raw>img,.frame.raw .big-play,.frame.raw .ctrl{display:none}
+.frame.raw .yt iframe{pointer-events:auto;top:0;height:100%}
+
+#poster{cursor:pointer}
