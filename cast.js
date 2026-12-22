@@ -42,3 +42,37 @@ window.Cast = (canvas, files, ratio) => {
     },
   };
 };
+
+// The same crew for phones, as animated pictures. iPhones may refuse to play a video (Low Power Mode, or no touch yet);
+// pictures always move. The fall comes in two parts so the slip can start while the climb back is still downloading.
+window.CastPics = (canvas, files) => {
+  const [calmFile, A, B] = files, box = canvas.parentElement, data = {}, asked = {};
+  const get = f => asked[f] ||= fetch(f).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => data[f] = b).catch(() => { delete asked[f]; });
+  let now = null, busy = false;
+  // a fresh address every time, so the animation starts from its first frame
+  const put = async f => {
+    const i = new Image(), u = URL.createObjectURL(data[f]); i.alt = ''; i.className = 'crew'; i.style.cssText = 'background:none;height:auto'; i.src = u;
+    try { await i.decode(); } catch {}
+    canvas.after(i); const old = now; now = i;
+    requestAnimationFrame(() => { canvas.style.visibility = 'hidden'; if (old) { old.remove(); URL.revokeObjectURL(old.src); } });
+  };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  get(A).then(() => get(B)).then(() => get(calmFile));
+  return {
+    size() {}, play() {}, pause() {}, draw: () => true, busy: () => busy,
+    scene() {
+      if (busy) return false; if (!data[A]) { get(A); return false; }
+      busy = true;
+      (async () => {
+        await put(A); const t = performance.now();
+        await Promise.all([get(B), wait(files.a + 60)]);
+        if (data[B]) { await put(B); await wait(files.b + 500); }
+        await get(calmFile); if (data[calmFile]) await put(calmFile);
+        window.crewFell = Math.round(performance.now() - t);
+      })().finally(() => { busy = false; });
+      return true;
+    },
+    // for people who ask for less motion: one fall, no swinging sign
+    once() { get(A).then(() => this.scene()); },
+  };
+};

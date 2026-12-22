@@ -16,10 +16,50 @@ const ok = () => !window.yailCookies || yailCookies.ok();
 const ask = () => { if (ok()) return false; yailCookies.ask(() => { wantPlay = true; load(); }); return true; };
 const gate = document.createElement('button'); gate.type = 'button'; gate.className = 'th-gate'; gate.textContent = 'Play the film'; gate.addEventListener('click', ask); screen.append(gate);
 function locked() { gate.hidden = ok(); if (!ok()) { playB.classList.add('paused'); playB.setAttribute('aria-label', 'Play'); } }
+/* YouTube's player throws its own title, big button and logo over the film for almost four seconds after every
+   pause, resume or skip, and no setting stops it. Small curtains close over the screen for exactly that long. The film backs up
+   by the same few seconds behind them, so nothing is missed. */
+const LINGER = 3.9, SHUT = 260;
+const drape = document.createElement('button'); drape.type = 'button'; drape.className = 'th-drape'; drape.innerHTML = '<i></i><i></i><b></b>'; drape.setAttribute('aria-label', 'Play'); drape.tabIndex = -1;
+screen.append(drape);
+let settling = false, pausing = false, safety = 0, until = 0, held = null, queue = 0, opener = 0, before = -1, heard = 0;
+const covered = () => (settling || pausing || performance.now() < until || [0, 2].includes(state));
+function cover() { const c = screen.classList.contains('live') && covered(); screen.classList.toggle('shut', c); screen.classList.toggle('resting', c && !settling && !wantPlay); if (!c) held = null; }
+const later = f => { clearTimeout(queue); queue = setTimeout(f, SHUT); };   // let the curtains close first
+const live = () => screen.classList.contains('live'), rolling = () => live() ? wantPlay : state === 1 || state === 3;
+function started() { settling = false; clearTimeout(safety); until = performance.now() + LINGER * 1000; clearTimeout(opener); opener = setTimeout(() => { cover(); paint(); }, LINGER * 1000 + 30); }
+function settle(at) { settling = true; pausing = false; held = at; before = -1; cover(); clearTimeout(safety); safety = setTimeout(() => { if (settling && state === 1) { started(); cover(); } }, 2200); }
+function resume(at = cur) {
+  if (!live()) return cmd('playVideo');
+  settle(at); later(() => { cmd('seekTo', [Math.max(0, at - LINGER), true]); cmd('playVideo'); });
+}
+function pause() {
+  if (!live()) return cmd('pauseVideo');
+  held ??= cur; settling = false; pausing = true; clearTimeout(safety); clearTimeout(opener); until = 0; cover(); later(() => cmd('pauseVideo'));
+}
+function skip(at) {
+  if (!live()) return cmd('seekTo', [at, true]);
+  if (!wantPlay) { held = at; return; }   // resting: the film moves there when it is played again
+  settle(at); later(() => { cmd('seekTo', [Math.max(0, at - LINGER), true]); cmd('playVideo'); });
+}
+function follow() {
+  if (pausing && state === 2) pausing = false;
+  if (live()) {
+    // playing again after a pause or a skip
+    if (settling && state === 1 && before !== 1 && before !== -1) started();
+    // paused by something else (the phone itself): some phones stop a film when sound is turned on for them, so carry on without sound
+    else if (state === 2 && before === 1 && wantPlay && !settling && !document.hidden) {
+      if (!muted && performance.now() - heard < 1500) { muted = true; cmd('mute'); snd.setAttribute('aria-pressed', 'false'); snd.setAttribute('aria-label', 'Turn sound on'); resume(); }
+      else wantPlay = false;
+    }
+  }
+  before = state; cover();
+}
+drape.addEventListener('click', () => { if (!wantPlay) playB.click(); });
 locked();
 addEventListener('yail-cookies', () => {
   if (ok()) { const b = hall.getBoundingClientRect(); if (wantPlay && b.top < innerHeight * 2.5 && b.bottom > 0) load(); }
-  else if (frame) { frame.remove(); frame = null; ready = false; state = -1; dur = cur = 0; screen.classList.remove('live'); paint(); }
+  else if (frame) { frame.remove(); frame = null; ready = false; state = -1; dur = cur = 0; screen.classList.remove('live', 'shut'); paint(); }
   locked();
 });
 function load() {
@@ -43,31 +83,32 @@ addEventListener('message', e => {
   if (typeof info.duration === 'number' && info.duration) dur = info.duration;
   if (typeof info.currentTime === 'number') cur = info.currentTime;
   if (typeof info.playerState === 'number') state = info.playerState;
-  paint();
+  follow(); paint();
 });
 function paint() {
   // show the film only once it is really playing (hides YouTube's start-up title bar)
   if (state === 1 && cur > 0.15) screen.classList.add('live');   // show the film as soon as it really plays; YouTube's title strip is cropped off by the zoom
   // loop by jumping back near the end ourselves (a real restart would bring YouTube's title back)
-  if (dur && cur > dur - 1.2 && state === 1 && !scrubbing) { cur = 0; cmd('seekTo', [0, true]); tell('end'); }
-  playB.classList.toggle('paused', !(state === 1 || state === 3));
-  playB.setAttribute('aria-label', state === 1 ? 'Pause' : 'Play');
-  if (!scrubbing && dur) { seek.value = Math.round(cur / dur * 1000); seek.style.setProperty('--p', cur / dur * 100 + '%'); }
-  time.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+  if (dur && cur > dur - 1.2 && state === 1 && !scrubbing) { cur = 0; skip(0); tell('end'); }
+  playB.classList.toggle('paused', !rolling());
+  playB.setAttribute('aria-label', rolling() ? 'Pause' : 'Play');
+  const at = held ?? cur;
+  if (!scrubbing && dur) { seek.value = Math.round(at / dur * 1000); seek.style.setProperty('--p', at / dur * 100 + '%'); }
+  if (!scrubbing) time.textContent = `${fmt(at)} / ${fmt(dur)}`;
 }
-playB.addEventListener('click', () => { if (ask()) return; load(); if (state === 1 || state === 3) { wantPlay = false; cmd('pauseVideo'); tell('pause'); } else { wantPlay = true; cmd('playVideo'); tell('play'); } });
+playB.addEventListener('click', () => { if (ask()) return; load(); if (rolling()) { wantPlay = false; pause(); tell('pause'); } else { wantPlay = true; resume(held ?? cur); tell('play'); } paint(); });
 snd.addEventListener('click', () => {
-  if (ask()) return; load(); muted = !muted; cmd(muted ? 'mute' : 'unMute'); if (!muted) { wantPlay = true; cmd('playVideo'); }
+  if (ask()) return; load(); muted = !muted; cmd(muted ? 'mute' : 'unMute'); if (!muted) { heard = performance.now(); if (!wantPlay || state !== 1) { wantPlay = true; resume(held ?? cur); } }
   snd.setAttribute('aria-pressed', String(!muted)); snd.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off'); tell(muted ? 'mute' : 'sound');
 });
 seek.addEventListener('input', () => { scrubbing = true; seek.style.setProperty('--p', seek.value / 10 + '%'); if (dur) time.textContent = `${fmt(seek.value / 1000 * dur)} / ${fmt(dur)}`; });
-seek.addEventListener('change', () => { if (ask()) { scrubbing = false; seek.value = 0; seek.style.setProperty('--p', '0%'); return; } load(); if (dur) { cur = seek.value / 1000 * dur; cmd('seekTo', [cur, true]); tell('seek'); } scrubbing = false; });
+seek.addEventListener('change', () => { if (ask()) { scrubbing = false; seek.value = 0; seek.style.setProperty('--p', '0%'); return; } load(); if (dur) { cur = seek.value / 1000 * dur; skip(cur); tell('seek'); } scrubbing = false; });
 $('th-full').addEventListener('click', () => { document.fullscreenElement ? document.exitFullscreen() : screen.requestFullscreen?.(); });
 // start in the background about one and a half screens before the theatre, so YouTube's start-up title is gone by arrival
 new IntersectionObserver(([e]) => { if (e.isIntersecting && wantPlay) load(); }, { rootMargin: '0px 0px 150% 0px' }).observe(hall);
 new IntersectionObserver(([e]) => {
   on = e.isIntersecting;
-  if (on) { hall.classList.add('open'); if (wantPlay) { load(); if (ready) cmd('playVideo'); } }
+  if (on) { hall.classList.add('open'); if (wantPlay) { load(); if (ready && state !== 1) cmd('playVideo'); } }
 }, { threshold: .35 }).observe(hall);
-document.addEventListener('visibilitychange', () => { if (!ready) return; if (document.hidden) cmd('pauseVideo'); else if (wantPlay) cmd('playVideo'); });
+document.addEventListener('visibilitychange', () => { if (!ready) return; if (document.hidden) { if (wantPlay && live()) { held ??= cur; settling = true; before = -1; cover(); } clearTimeout(queue); cmd('pauseVideo'); } else if (wantPlay) resume(held ?? cur); });
 })();

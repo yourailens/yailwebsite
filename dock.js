@@ -1,4 +1,4 @@
-// The phone menu. A pill at the bottom of the screen opens a sheet with this page's sections and the main pages.
+// The phone menu. The menu button at the top right opens a sheet with this page's sections and the main pages.
 // Loaded on every page that has a menu button (tools/footer.py adds it). Phones and small tablets only.
 (() => {
   const base = new URL('.', document.currentScript.src).href, here = location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
@@ -18,21 +18,14 @@
   const spots = (NAMES[path] || []).map(([name, sel]) => ({ name, el: document.querySelector(sel) })).filter(s => s.el);
 
   document.head.insertAdjacentHTML('beforeend', `<style>
-.dk-pill,.dk,.dk-shade{display:none}
+.dk,.dk-shade{display:none}
 @media (max-width:820px){
-html.dk-on .burger{display:none}
-html.dk-on .nav{grid-template-columns:1fr auto}
-.dk-pill{position:fixed;z-index:9;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:11px;height:52px;padding:0 20px 0 17px;border:0;border-radius:16px;background:#04060d;color:#fff;font:400 15px/1 "Special Expanded",sans-serif;letter-spacing:-.03em;box-shadow:0 0 0 1.5px #ffffff30,0 5px 0 #1f33ff,0 20px 30px -12px #04060d80;transition:transform .35s cubic-bezier(.3,1.4,.5,1),box-shadow .15s,visibility .35s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.dk-pill:active{transform:translateY(4px);box-shadow:0 0 0 1.5px #ffffff30,0 1px 0 #1f33ff}
-.dk-pill i{display:grid;gap:5px;width:20px}.dk-pill i::before,.dk-pill i::after{content:"";height:3px;border-radius:2px;background:#fff}.dk-pill i::after{width:62%;background:#8fa0ff}
-html.ck-open .dk-pill,html.at-foot .dk-pill,html.dk-open .dk-pill,html:has(dialog[open]) .dk-pill{transform:translateY(130px);visibility:hidden}
 .dk-shade{position:fixed;inset:0;z-index:60;display:block;background:#04060d8c;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;touch-action:none}
 .dk{position:fixed;z-index:61;left:0;right:0;bottom:0;display:block;transform:translateY(calc(100% + 170px));visibility:hidden;transition:transform .5s cubic-bezier(.25,1.18,.4,1),visibility .5s;color:#04060d}
 .dk::after{content:"";position:absolute;left:0;right:0;top:99%;height:80px;background:#fff}
 html.dk-open .dk-shade{opacity:1;visibility:visible}
 html.dk-open .dk{transform:translateY(var(--pull,0px));visibility:visible}
 .dk.drag{transition:none!important}
-html.dk-open,html.dk-open body{overflow:hidden}
 .dk-girl{position:absolute;right:20px;bottom:calc(100% - 13px);width:118px;height:auto;pointer-events:none;transform-origin:50% 100%}
 html.dk-open .dk-girl{animation:dk-plop .7s .12s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes dk-plop{from{transform:translateY(30px) scale(1.12,.72)}}
@@ -57,7 +50,6 @@ html.dk-open .dk-girl{animation:dk-plop .7s .12s cubic-bezier(.3,1.5,.5,1) both}
 </style>`);
 
   const make = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
-  const pill = make('<button class="dk-pill" type="button" aria-haspopup="dialog" aria-controls="dock"><i></i>Menu</button>');
   const shade = make('<div class="dk-shade"></div>');
   const sheet = make(`<div class="dk" id="dock" role="dialog" aria-modal="true" aria-label="Menu" inert>
     <img class="dk-girl" alt="" width="358" height="420" data-src="${base}share/menu-girl.webp">
@@ -66,12 +58,12 @@ html.dk-open .dk-girl{animation:dk-plop .7s .12s cubic-bezier(.3,1.5,.5,1) both}
       ${spots.length ? `<ul class="dk-secs">${spots.map((s, i) => `<li><button type="button" data-i="${i}">${s.name}</button></li>`).join('')}</ul>` : ''}
       <nav class="dk-pages" aria-label="Pages">${PAGES.map(([n, u]) => `<a href="${base}${u}"${u === path ? ' aria-current="page"' : ''}>${n}</a>`).join('')}<button class="dk-go" type="button">Start a project</button></nav>
     </div></div>`);
-  document.body.append(pill, shade, sheet);
+  document.body.append(shade, sheet);
   const card = sheet.querySelector('.dk-card'), grab = sheet.querySelector('.dk-grab'), girl = sheet.querySelector('.dk-girl'), btns = [...sheet.querySelectorAll('.dk-secs button')];
   const burger = document.querySelector('.burger');
-  // pages with their own bar at the bottom keep the menu button at the top; it opens the same sheet
-  if (document.querySelector('.side,.cside,.sv-list')) pill.remove(); else root.classList.add('dk-on');
 
+  // hold the page still behind the sheet without touching its scrolling (that can shift fixed bars on iPhones)
+  addEventListener('touchmove', e => { if (open && !(card.contains(e.target) && card.scrollHeight > card.clientHeight + 1)) e.preventDefault(); }, { passive: false });
   let open = false, from = null;
   const top = el => el.getBoundingClientRect().top + scrollY;
   function mark() {
@@ -79,7 +71,7 @@ html.dk-open .dk-girl{animation:dk-plop .7s .12s cubic-bezier(.3,1.5,.5,1) both}
     btns.forEach((b, i) => i === now ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
   }
   function show(e) {
-    if (open) return; open = true; from = e?.currentTarget || pill;
+    if (open) return; open = true; from = e?.currentTarget || burger;
     if (!girl.src) girl.src = girl.dataset.src;
     mark(); card.scrollTop = 0; sheet.inert = false; sheet.style.removeProperty('--pull'); root.classList.add('dk-open');
     sheet.querySelector('.dk-x').focus({ preventScroll: true }); navigator.vibrate?.(8);
@@ -97,8 +89,8 @@ html.dk-open .dk-girl{animation:dk-plop .7s .12s cubic-bezier(.3,1.5,.5,1) both}
     el.setAttribute('tabindex', '-1'); el.style.outline = 'none'; el.focus({ preventScroll: true });
   }
 
-  pill.addEventListener('click', show); shade.addEventListener('click', () => hide());
-  // the old button on small screens: catch the tap before the full-page menu does
+  shade.addEventListener('click', () => hide());
+  // on small screens, catch the tap before the full-page menu does
   addEventListener('click', e => { const b = e.target.closest?.('.burger'); if (b && small.matches) { e.preventDefault(); e.stopPropagation(); show({ currentTarget: burger }); } }, true);
   sheet.addEventListener('click', e => {
     const b = e.target.closest('button,a'); if (!b) return;

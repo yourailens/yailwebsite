@@ -24,8 +24,11 @@ function hang() {
   const up = drop; rig.style.visibility = up >= 1 ? 'hidden' : '';
   rig.style.transform = `translateY(${(-up * 115).toFixed(2)}%) rotate(${ang.toFixed(3)}deg)`;
 }
-const crew = $('crew'), cast = lite ? null : window.Cast?.(crew, ['home/crew-calm.mp4', 'home/crew-fall.mp4'], 16 / 9);
-let idle = 6, shove = 0;
+const crew = $('crew'), hand = matchMedia('(max-width:820px),(pointer:coarse)').matches && !navigator.connection?.saveData;
+const pics = hand && window.CastPics?.(crew, Object.assign(['home/crew-calm.webp', 'home/crew-fall-a.webp', 'home/crew-fall-b.webp'], { a: 1900, b: 5900 }));
+const cast = pics || (lite ? null : window.Cast?.(crew, ['home/crew-calm.mp4', 'home/crew-fall.mp4'], 16 / 9));
+if (calm && pics) pics.once();
+let idle = 0, shove = 0;   // the first fall comes as the sign lands
 const fit = () => cast?.size(crew.offsetWidth);
 const act = () => { if (cast?.scene()) { idle = rnd(14, 18); spin += spin < 0 ? -5 : 5; } };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -34,7 +37,7 @@ function swing(n) {
   const dt = Math.min(.033, (n - last) / 1000 || .016); last = n;
   if (drop || fall) { fall += (-drop * 90 - fall * 13) * dt; drop += fall * dt; if (Math.abs(drop) < .002 && Math.abs(fall) < .01) drop = fall = 0; }
   if (!grab) { spin += (-ang * 15 - spin * .85) * dt; ang = clamp(ang + spin * dt, -5.5, 5.5); }
-  if (cast && cast.draw(dt) && !drop && (idle -= dt) < 0) act();
+  if (cast && cast.draw(dt) && Math.abs(drop) < .12 && (idle -= dt) < 0) act();
   hang(); swinging = awake() && (!!cast || !!grab || !!drop || Math.abs(ang) > .02 || Math.abs(spin) > .05); if (swinging) requestAnimationFrame(swing); else { cast?.pause(); if (!grab && !drop) { ang = spin = 0; hang(); } }
 }
 const wake = () => { if (!calm && !swinging && awake()) { swinging = true; last = performance.now(); cast?.play(); requestAnimationFrame(swing); } };

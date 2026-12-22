@@ -5,8 +5,8 @@
 @font-face{font-family:Special;src:url(fonts/special.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{--white:#fff;--black:#04060d;--blue:#1f33ff;--sky:#8fa0ff;--grey:#565d70;--ice:#d5dfff;--paper:#f4f7ff;--pad:clamp(18px,2.6vw,44px);--ease:cubic-bezier(.2,.9,.25,1);--pop:cubic-bezier(.3,1.6,.5,1)}
 *{box-sizing:border-box;margin:0}
-html{background:var(--paper);scroll-behavior:smooth}
-body{font:500 17px/1.4 Special,system-ui,sans-serif;color:var(--black);-webkit-font-smoothing:antialiased;background:var(--paper);overflow-x:hidden}
+html{background:var(--paper);scroll-behavior:smooth;overflow-x:hidden}
+body{font:500 17px/1.4 Special,system-ui,sans-serif;color:var(--black);-webkit-font-smoothing:antialiased;background:var(--paper);overflow-x:hidden;overflow-x:clip}
 body:has(dialog[open]){overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
@@ -771,3 +771,16 @@ section[id]{scroll-margin-top:84px}
 @media (min-width:821px) and (max-width:1060px){.nav nav>*{font-size:15px;padding:0 10px}.nav .cta{font-size:14px;padding:0 13px}}
 /* fingers need a bigger target on the video progress bars */
 @media (pointer:coarse){.deck-track,.th-track{padding:18px 2px;margin:-10px 0}}
+
+/* small curtains over the 4K film while YouTube shows its own buttons (theatre.js) */
+.th-drape{position:absolute;inset:0;z-index:3;padding:0;border:0;background:none;overflow:hidden;pointer-events:none;visibility:hidden;transition:visibility 0s .7s}
+.th-drape i{position:absolute;top:0;bottom:0;left:0;width:51%;background:linear-gradient(#0000 60%,#0007),repeating-linear-gradient(90deg,#0b1470 0,#1730d0 7%,#3a52ff 11%,#1730d0 15%,#0b1470 20%);transform:translateX(-102%);transition:transform .7s cubic-bezier(.65,0,.25,1)}
+.th-drape i+i{left:auto;right:0;transform:translateX(102%)}
+.screen.shut .th-drape{visibility:visible;transition:none}
+.screen.shut .th-drape i{transform:none;transition:transform .24s cubic-bezier(.4,0,.6,1)}
+.th-drape b{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#fff;box-shadow:0 5px 0 #0c18a8;transform:scale(0);transition:transform .25s var(--pop)}
+.th-drape b::after{content:"";position:absolute;left:25px;top:20px;border:solid #0000;border-width:12px 0 12px 19px;border-left-color:var(--blue)}
+.screen.resting .th-drape{pointer-events:auto;cursor:pointer}.screen.resting .th-drape b{transform:none}
+
+/* phones: a plain, solid top bar (a blurred one can freeze halfway on iPhones) */
+@media (max-width:820px){.nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}body.page .nav{background:var(--paper)}}

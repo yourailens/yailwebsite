@@ -292,7 +292,7 @@ $('made').querySelectorAll('.mk-watch button').forEach(b => b.addEventListener('
     if (i !== cur) {
       cur = i; links.forEach((a, j) => j === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
       const c = links[i].style.getPropertyValue('--c'); nav.style.setProperty('--c', c);
-      if (nav.scrollWidth > nav.clientWidth || links[i].parentNode.parentNode.scrollWidth > links[i].parentNode.parentNode.clientWidth) links[i].scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      if (nav.scrollWidth > nav.clientWidth || links[i].parentNode.parentNode.scrollWidth > links[i].parentNode.parentNode.clientWidth) { const l = links[i].parentNode.parentNode; l.scrollTo({ left: links[i].parentNode.offsetLeft - l.offsetLeft, behavior: still ? 'auto' : 'smooth' }); }   // only the bar moves, never the page
     }
   };
   let raf = 0; addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
