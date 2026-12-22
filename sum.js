@@ -110,7 +110,7 @@ function glide(to, sound = true) {           // spring the head onto a format
 dial.addEventListener('pointerdown', () => { au(); held = true; box.classList.add('held'); cancelAnimationFrame(anim); });
 dial.addEventListener('input', () => { au(); draw(+dial.value, true); });
 const letGo = () => { if (!held) return; held = false; box.classList.remove('held'); glide(Math.round(+dial.value)); };
-dial.addEventListener('pointerup', letGo); dial.addEventListener('pointercancel', letGo); dial.addEventListener('change', letGo);
+dial.addEventListener('pointerup', letGo); dial.addEventListener('pointercancel', letGo); dial.addEventListener('change', () => { held = true; letGo(); });
 dial.addEventListener('keydown', e => {
   const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!d) return;
   e.preventDefault(); au(); glide(clamp(Math.round(+dial.value) + d, 0, 6));

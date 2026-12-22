@@ -179,6 +179,17 @@ $('works-close').addEventListener('click', () => view.close());
 view.addEventListener('close', () => { screen.replaceChildren(); preview(); });
 
 /* ---------- only play while on screen ---------- */
+// Safari forgets the starting position while the page is still laying out: put the row back until somebody moves it
+let touched = false;
+['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(t => row.addEventListener(t, () => { touched = true; }, { passive: true }));
+dial.addEventListener('pointerdown', () => { touched = true; });
+function settle() {
+  if (touched || cur < 0) return;
+  const li = orig[cur], want = centreOf(li) - row.clientWidth / 2; focusEl = li.querySelector('.vcard');
+  if (Math.abs(row.scrollLeft - want) > 3) { row.style.scrollSnapType = 'none'; row.scrollLeft = want; requestAnimationFrame(() => { row.style.scrollSnapType = ''; }); }
+}
+addEventListener('load', () => { settle(); setTimeout(settle, 400); });
+new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) settle(); }, { rootMargin: '300px 0px' }).observe(row);
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; preview(); }, { threshold: .25 }).observe(row);
 if (snack) new IntersectionObserver(([e]) => { e.isIntersecting && !calm ? snack.play().catch(() => {}) : snack.pause(); }, { threshold: .2 }).observe(snack);
 document.addEventListener('visibilitychange', preview);

@@ -311,7 +311,6 @@ textarea,input{width:100%;border:0;border-radius:3px;padding:14px 16px;backgroun
   .sum .bubble{right:auto;left:50%;top:auto;bottom:calc(100% - 4px);translate:-50% 0;transform-origin:50% 100%;border-radius:14px}
   .sum .pal{height:clamp(240px,38svh,340px)}
   .sum-line{font-size:clamp(38px,11vw,64px)}
-  .len-ends span:nth-child(2){display:none}
 }
 @media (max-width:980px){
   .look-stage,.chapter{grid-template-columns:1fr}
@@ -426,7 +425,7 @@ section[id]{scroll-margin-top:84px}
 .hd-core{position:absolute;inset:33%;z-index:2;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#2a2e39,#0a0c12 70%);box-shadow:inset 0 2px 5px #000,inset 0 -1px 1px #fff3,0 0 0 2px #0007;transition:transform .12s;touch-action:none;-webkit-touch-callout:none}
 .hd-core svg{width:34%;fill:#c9cedb;margin-left:6%;pointer-events:none}
 .hd-core.down{transform:scale(.94)}.hd-core.down svg{fill:#fff}
-.hd-charge{position:absolute;inset:31%;z-index:2;transform:rotate(-90deg);pointer-events:none;overflow:visible}
+.hd-charge{position:absolute;inset:31%;width:38%;height:38%;z-index:2;transform:rotate(-90deg);pointer-events:none;overflow:visible}
 .hd-charge circle{fill:none;stroke-width:8}
 .hd-charge .t{stroke:#0a0c12}
 .hd-charge .c{stroke:var(--blue);stroke-dasharray:0 100;filter:drop-shadow(0 0 6px var(--sky))}
@@ -770,3 +769,5 @@ section[id]{scroll-margin-top:84px}
 /* four menu links on a tablet */
 .nav .cta{white-space:nowrap}
 @media (min-width:821px) and (max-width:1060px){.nav nav>*{font-size:15px;padding:0 10px}.nav .cta{font-size:14px;padding:0 13px}}
+/* fingers need a bigger target on the video progress bars */
+@media (pointer:coarse){.deck-track,.th-track{padding:18px 2px;margin:-10px 0}}

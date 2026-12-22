@@ -72,7 +72,7 @@ body.settled .stage.grab .dial,body.settled .dial:has(:focus-visible){transform:
 .core.down svg{fill:#fff}
 body.real .core{background:radial-gradient(circle at 50% 30%,#5d74ff,#1f3bff 70%)}
 body.real .core svg{fill:#fff}
-.charge{position:absolute;inset:30.5%;transform:rotate(-90deg);z-index:2;pointer-events:none;overflow:visible}
+.charge{position:absolute;inset:30.5%;width:39%;height:39%;transform:rotate(-90deg);z-index:2;pointer-events:none;overflow:visible}
 .charge circle{fill:none;stroke-width:7}
 .charge .t{stroke:#0a0c12}
 .charge .c{stroke:var(--blue);stroke-dasharray:0 100;filter:drop-shadow(0 0 6px var(--glow))}
