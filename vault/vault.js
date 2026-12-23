@@ -63,24 +63,24 @@ const EIGHT = [
 ];
 // experiments: old-vault video id, poster file, title, what we tested, model, (our slug)
 const FL = [
-  ['', '', 'Fluidity of Colors', 'Paint as choreography: one dancer, one huge brush, every colour moving with her.', 'Short film', 'fluidity-of-colors'],
+  ['1791636910067', 'img/imagining-the-future.webp', 'Imagining the future', 'Can AI be funny on purpose? A test of comic timing.', ''],
   ['', '', 'AI Studio', 'Three AI characters in one conversation: dialogue, glances and drinks in hand.', '', 'ai-studio'],
   ['', '', 'VFX', 'One presenter who stays the same person from set to set, all the way through a long speech.', '', 'vfx'],
   ['', '', 'Studio Floor', 'A crowded office that stays alive behind one steady face.', '', 'studio-floor'],
-  ['1791659876780', 'backfill-da573d72-2b78-4635-b36f-df4781880faa-1791753550119.jpg', 'It’s a fight, not a wedding!', 'Two people arguing in one scene. Timing, interruptions and lips that match the words.', 'Seedance'],
-  ['1791667924252', 'backfill-c107b31c-ff54-4b7a-87d2-b826d5c269e1-1791753549082.jpg', 'A futuristic action scene', 'A whole action beat in one continuous shot, with no cut to hide behind.', 'Seedance'],
-  ['1791645604696', 'backfill-a8da64a2-8c28-4dc6-ad73-755509ec565f-1791753552218.jpg', 'Paparazzi shot', 'Flashbulbs, crowd chaos and one celebrity who stays the same person.', 'Seedance'],
-  ['1791639009414', 'backfill-10b78a96-0b44-4e55-b22c-43a3cfd7e0c4-1791753543822.jpg', 'Akriti and Akanksha on AI', 'Interviewing two AI characters in one frame, each with her own voice and manner.', 'Seedance'],
-  ['1791637481348', 'backfill-502acb61-cecd-4eb9-ac7f-3f518fe1be75-1791753553461.jpg', 'Niharika and Kaira on AI', 'Two characters who talk over each other and still look like themselves.', 'Seedance'],
-  ['1791636910067', 'backfill-ac062abc-dc6b-4acb-b669-940a53abcbb4-1791753538479.jpg', 'Imagining the future', 'Can AI be funny on purpose? A test of comic timing.', 'Seedance'],
-  ['1791635695498', 'backfill-981eaa77-f164-48bf-9ea2-a54a29f46299-1791753540486.jpg', 'Realistic interview shot', 'Body language and small expressions, the things that make a talking head feel real.', 'Seedance'],
+  ['1791659876780', 'backfill-da573d72-2b78-4635-b36f-df4781880faa-1791753550119.jpg', 'It’s a fight, not a wedding!', 'Two people arguing in one scene. Timing, interruptions and lips that match the words.', ''],
+  ['1791667924252', 'backfill-c107b31c-ff54-4b7a-87d2-b826d5c269e1-1791753549082.jpg', 'A futuristic action scene', 'A whole action beat in one continuous shot, with no cut to hide behind.', ''],
+  ['1791645604696', 'backfill-a8da64a2-8c28-4dc6-ad73-755509ec565f-1791753552218.jpg', 'Paparazzi shot', 'Flashbulbs, crowd chaos and one celebrity who stays the same person.', ''],
+  ['1791639009414', 'backfill-10b78a96-0b44-4e55-b22c-43a3cfd7e0c4-1791753543822.jpg', 'Akriti and Akanksha on AI', 'Interviewing two AI characters in one frame, each with her own voice and manner.', ''],
+  ['1791637481348', 'backfill-502acb61-cecd-4eb9-ac7f-3f518fe1be75-1791753553461.jpg', 'Niharika and Kaira on AI', 'Two characters who talk over each other and still look like themselves.', ''],
+  ['1791635695498', 'backfill-981eaa77-f164-48bf-9ea2-a54a29f46299-1791753540486.jpg', 'Realistic interview shot', 'Body language and small expressions, the things that make a talking head feel real.', ''],
   ['1791577157208', '1791577159610.jpg', 'Testing Genjutsu', 'Swapping characters, locations and props with a single prompt.', 'Higgsfield'],
-  ['1791553831789', '1791553841622.jpg', 'Enter the Jurassic', 'One woman against a T-Rex. Scale, weight, and a creature that moves like it is heavy.', 'Seedance'],
+  ['1791553831789', '1791553841622.jpg', 'Enter the Jurassic', 'One woman against a T-Rex. Scale, weight, and a creature that moves like it is heavy.', ''],
+  ['', '', 'Fluidity of Colors', 'Paint as choreography: one dancer, one huge brush, every colour moving with her.', 'Short film', 'fluidity-of-colors'],
 ];
 const AL = [
-  ['1791657842901', 'backfill-9be60deb-6137-426f-8e54-72f146105280-1791753542688.jpg', 'Perfume as a secret weapon', 'Styling a perfume so the bottle carries the whole mood.', 'Seedance'],
-  ['1791657174712', 'backfill-d610e901-7ea0-4232-aa40-3eb9e7fb82a4-1791753541686.jpg', 'Can she finish?', 'Food that looks hot and real. Steam, noodles, slurping.', 'Seedance'],
-  ['1791661193099', 'backfill-dc164485-e976-4e2c-8be3-038a2ff97fb6-1791753551107.jpg', 'Fashion intro', 'An entrance with confidence: fabric, stride and light in one walk.', 'Seedance'],
+  ['1791657842901', 'backfill-9be60deb-6137-426f-8e54-72f146105280-1791753542688.jpg', 'Perfume as a secret weapon', 'Styling a perfume so the bottle carries the whole mood.', ''],
+  ['1791657174712', 'backfill-d610e901-7ea0-4232-aa40-3eb9e7fb82a4-1791753541686.jpg', 'Can she finish?', 'Food that looks hot and real. Steam, noodles, slurping.', ''],
+  ['1791661193099', 'backfill-dc164485-e976-4e2c-8be3-038a2ff97fb6-1791753551107.jpg', 'Fashion intro', 'An entrance with confidence: fabric, stride and light in one walk.', ''],
 ];
 
 const PLAY = '<span class="c-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>';
@@ -96,7 +96,7 @@ fill('r-feat', () => FEATURED.map(([v, img, p, name, sub, tag, len]) => card({ v
 fill('r-ads', () => ADS.map(([s, n, l, len, yt]) => card({ ...ours(s), ...(yt && { p: '' }), name: n, sub: l, badge: `<span class="c-len">${len}</span>` })).join(''));
 fill('r-eight', () => EIGHT.map(([s, n, l]) => card({ ...ours(s), name: n, sub: l, badge: `<span class="c-len">0:08</span><span class="c-eight" aria-hidden="true">${'<i></i>'.repeat(8)}</span>` })).join(''));
 const lab = ([id, poster, n, tested, model, slug]) => card({
-  ...(slug ? ours(slug) : { v: `${OLD}/${id}-mp4`, p: `${OLD}/${id}-mp4`, img: `${OLD}/posters/${poster}` }),
+  ...(slug ? ours(slug) : { v: `${OLD}/${id}-mp4`, p: `${OLD}/${id}-mp4`, img: poster.startsWith('img/') ? poster : `${OLD}/posters/${poster}` }),
   name: n, sub: `<em>Tested:</em> ${tested}`, badge: model && `<span class="c-tag">${model}</span>` });
 fill('r-fl', () => FL.map(lab).join(''));
 fill('r-al', () => AL.map(lab).join(''));
