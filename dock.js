@@ -7,9 +7,9 @@
 
   // short names for the sections: [name, what to scroll to]
   const NAMES = {
-    '': [['Studio film', '#highlights'], ['Big films', '#big'], ['What we make', '#sum'], ['Short ads', '#work'], ['Clients', '#clients'], ['4K theatre', '#theatre'], ['What you need', '#you'], ['Five decisions', '#pillars'], ['How it’s made', '#flow']],
+    '': [['Studio film', '#highlights'], ['Big films', '#big'], ['What we make', '#sum'], ['New films', '#new'], ['Short ads', '#work'], ['Clients', '#clients'], ['4K theatre', '#theatre'], ['What you need', '#you'], ['Five decisions', '#pillars'], ['How it’s made', '#flow']],
     'work/': [['Govt of Karnataka', '#karnataka'], ['DutyFix', '#dutyfix'], ['Superwiser', '#superwiser'], ['KAI Kitchen', '#kai'], ['Other work', '#other']],
-    'vault/': [['Our own shows', '#shows'], ['Featured', '#featured'], ['Ads', '#ads'], ['8-second ads', '#eight'], ['Film experiments', '#film-labs'], ['Ad experiments', '#ad-labs']],
+    'vault/': [['Our own shows', '#shows'], ['Featured', '#featured'], ['House films', '#house'], ['Ads', '#ads'], ['8-second ads', '#eight'], ['Film experiments', '#film-labs'], ['Ad experiments', '#ad-labs']],
     'vault/yailians/': [['What people said', '#voices'], ['Screenings', '#screenings'], ['Inside the world', '#world']],
     'team/': [['Founders', '.founders'], ['The crew', '.crew-row:not(.founders):not(.join)'], ['Join us', '#join']],
     'community/': [['Member films', '.cm-shown'], ['What we teach', '.cm-learn'], ['Our meetups', '.cm-room'], ['Join us', '#join']],

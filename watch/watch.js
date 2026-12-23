@@ -86,7 +86,11 @@ function tube(id, box) {
 let idle;
 function start() {
   if (F.yt && window.yailCookies && !yailCookies.ok()) { yailCookies.ask(() => start()); return Promise.resolve(); }
-  if (!v.src) v.src = F.yt || (big() ? F.big : F.small);
+  if (!v.src) {
+    const lean = big() && F.av1 && v.canPlayType('video/mp4; codecs="av01.0.09M.08"') === 'probably'; // same picture, less than half the data
+    if (lean) v.addEventListener('error', () => { v.src = F.big; v.play().catch(() => {}); }, { once: true });
+    v.src = F.yt || (lean ? F.av1 : big() ? F.big : F.small);
+  }
   frame.classList.add('started'); frame.classList.remove('ended'); $('end').hidden = true;
   return v.play().catch(() => { frame.classList.remove('started'); });
 }

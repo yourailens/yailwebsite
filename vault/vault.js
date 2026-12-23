@@ -48,6 +48,11 @@ const FEATURED = [
   ['studio-film', 'studio', 'prev/studio-film.mp4', 'The YourAILens studio film', 'Who we are and how we make films with AI, in five minutes.', 'Studio film', '5:12'],
   ['yail-anthem', 'anthem', '', 'YAIL Anthem', 'Our own theme song, and the music video that goes with it.', 'Music video', '2:27'],
 ];
+// house films: YAIL is the client
+const HOUSE = [
+  ['what-now', 'massage', 'What, now?', 'One red button. Four people drop everything to press it. No delay, any day.', '1:44'],
+  ['we-are-hiring', 'portal', 'We Are Hiring', 'Five jackets, each with a job on the back. One of them could be yours.', '3:36'],
+];
 const EIGHT = [
   ['love-at-first-bite', 'Love at First Bite', 'Vampires brush too.'],
   ['ice-age-good-taste', 'Ice Age, Good Taste', 'A diamond, as found.'],
@@ -81,11 +86,12 @@ const AL = [
 const PLAY = '<span class="c-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>';
 const card = ({ v, p, img, name, sub, badge = '', label }) => `
   <li><button class="card" type="button" data-v="${v}" data-p="${p}" aria-label="Watch ${esc(label || name)}">
-    <span class="c-frame"><img src="${img}" alt="" width="960" height="540" loading="lazy" decoding="async"><video muted playsinline loop preload="none"></video>${badge}${PLAY}</span>
+    <span class="c-frame"><img src="${img}" alt="" width="960" height="540" loading="lazy" decoding="sync"><video muted playsinline loop preload="none"></video>${badge}${PLAY}</span>
     <span class="c-copy"><b>${esc(name)}</b><span>${sub}</span></span>
   </button></li>`;
 const ours = s => ({ v: `${FILMS}/${s}/v1-%.mp4`, p: `prev/${s}.mp4`, img: `../work/img/${s}.webp` });
 const fill = (id, html) => { const el = $(id); if (el) el.innerHTML = html(); }; // section pages carry their own cards
+fill('r-house', () => HOUSE.map(([s, pic, name, sub, len]) => card({ v: `${FILMS}/${s}/v1-%.mp4`, p: `prev/${s}.mp4`, img: `img/house-${s}-${pic}.webp`, name, sub, badge: `<span class="c-len">${len}</span>` })).join(''));
 fill('r-feat', () => FEATURED.map(([v, img, p, name, sub, tag, len]) => card({ v, p, img: `img/feat-${img}.webp`, name, sub, badge: `<span class="c-tag">${tag}</span><span class="c-len">${len}</span>` })).join(''));
 fill('r-ads', () => ADS.map(([s, n, l, len, yt]) => card({ ...ours(s), ...(yt && { p: '' }), name: n, sub: l, badge: `<span class="c-len">${len}</span>` })).join(''));
 fill('r-eight', () => EIGHT.map(([s, n, l]) => card({ ...ours(s), name: n, sub: l, badge: `<span class="c-len">0:08</span><span class="c-eight" aria-hidden="true">${'<i></i>'.repeat(8)}</span>` })).join(''));
@@ -156,5 +162,15 @@ if (lead && !still) {
     if (!v.src) { v.src = innerWidth < 760 ? lead.dataset.video.replace('v1-1080', 'v1-720') : lead.dataset.video; v.addEventListener('playing', () => lead.classList.add('playing'), { once: true }); }
     v.play().catch(() => {});
   }, { threshold: .3 }).observe(lead);
+}
+
+/* ---------- arriving at vault/#house and the like: the rows above are filled in late, so go there once they are, unless the visitor already scrolled ---------- */
+const spot = /^#[\w-]+$/.test(location.hash) && document.querySelector('main ' + location.hash);
+if (spot && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+  spot.querySelectorAll('img').forEach(i => { i.loading = 'eager'; });
+  let moved = false;
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, () => { moved = true; }, { once: true, passive: true }));
+  const land = () => { if (!moved) spot.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+  land(); addEventListener('load', () => { land(); setTimeout(land, 300); });
 }
 })();

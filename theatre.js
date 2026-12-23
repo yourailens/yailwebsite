@@ -22,11 +22,22 @@ function locked() { gate.hidden = ok(); if (!ok()) { playB.classList.add('paused
    pause, resume or skip, and no setting stops it. Small curtains close over the screen for exactly that long. The film backs up
    by the same few seconds behind them, so nothing is missed. */
 const LINGER = 3.9, SHUT = 260;
-const drape = document.createElement('button'); drape.type = 'button'; drape.className = 'th-drape'; drape.innerHTML = '<i></i><i></i><b></b>'; drape.setAttribute('aria-label', 'Play'); drape.tabIndex = -1;
+const drape = document.createElement('button'); drape.type = 'button'; drape.className = 'th-drape'; drape.innerHTML = '<i></i><i></i><b></b><em aria-hidden="true"><span>5</span></em>'; drape.setAttribute('aria-label', 'Play'); drape.tabIndex = -1;
 screen.append(drape);
+/* A film-leader countdown on the closed curtains, so nobody thinks the film is stuck. It holds on the first number, ring still
+   sweeping, until YouTube really starts, then counts down the exact seconds left before the curtains open. */
+const leader = drape.querySelector('em'), digit = leader.firstChild; let ticking = 0, since = 0;
+function count(now) {
+  if (!screen.classList.contains('shut') || !wantPlay) { ticking = 0; return; }
+  const left = until - now, run = !settling && left > 0;
+  const n = run ? Math.ceil(left / 1000) : settling ? Math.ceil(LINGER) + 1 : 1;
+  if (digit.textContent !== String(n)) digit.textContent = n;
+  leader.style.setProperty('--a', (run ? 1 - (left / 1000) % 1 : ((now - since) / 1000) % 1).toFixed(3));
+  ticking = requestAnimationFrame(count);
+}
 let settling = false, pausing = false, safety = 0, until = 0, held = null, queue = 0, opener = 0, before = -1, heard = 0;
 const covered = () => (settling || pausing || performance.now() < until || [0, 2].includes(state));
-function cover() { const c = screen.classList.contains('live') && covered(); screen.classList.toggle('shut', c); screen.classList.toggle('resting', c && !settling && !wantPlay); if (!c) held = null; }
+function cover() { const c = screen.classList.contains('live') && covered(); screen.classList.toggle('shut', c); screen.classList.toggle('resting', c && !settling && !wantPlay); if (!c) held = null; else if (wantPlay && !ticking) { count(since = performance.now()); } }
 const later = f => { clearTimeout(queue); queue = setTimeout(f, SHUT); };   // let the curtains close first
 const live = () => screen.classList.contains('live'), rolling = () => live() ? wantPlay : state === 1 || state === 3;
 function started() { settling = false; clearTimeout(safety); until = performance.now() + LINGER * 1000; clearTimeout(opener); opener = setTimeout(() => { cover(); paint(); }, LINGER * 1000 + 30); }

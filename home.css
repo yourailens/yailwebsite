@@ -780,6 +780,10 @@ section[id]{scroll-margin-top:84px}
 .screen.shut .th-drape i{transform:none;transition:transform .24s cubic-bezier(.4,0,.6,1)}
 .th-drape b{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#fff;box-shadow:0 5px 0 #0c18a8;transform:scale(0);transition:transform .25s var(--pop)}
 .th-drape b::after{content:"";position:absolute;left:25px;top:20px;border:solid #0000;border-width:12px 0 12px 19px;border-left-color:var(--blue)}
+.th-drape em{position:absolute;left:50%;top:50%;width:clamp(92px,11vw,150px);aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center;border-radius:50%;color:#fff;background:conic-gradient(#ffffff40 calc(var(--a,0)*360deg),#0000 0),#0a1260;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 9px #0a1260,inset 0 0 0 11px #ffffff80;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s var(--pop)}
+.th-drape span{font:400 clamp(40px,5vw,70px)/1 "Special Expanded",sans-serif;letter-spacing:-.04em}
+.screen.shut:not(.resting) .th-drape em{opacity:1;transform:none;transition-delay:.18s}
+@media (prefers-reduced-motion:reduce){.th-drape em{background:#0a1260}}
 .screen.resting .th-drape{pointer-events:auto;cursor:pointer}.screen.resting .th-drape b{transform:none}
 
 /* phones: a plain, solid top bar (a blurred one can freeze halfway on iPhones) */
@@ -788,3 +792,21 @@ section[id]{scroll-margin-top:84px}
 /* theatre with YouTube's own player (iPhone sound) */
 .screen.raw iframe{position:absolute;inset:0;width:100%;height:100%;transform:none;scale:none;translate:none;opacity:1;pointer-events:auto;z-index:4}
 .hall.yt-own .th-bar{display:none}
+
+/* the two new films, as teasers: each stops on a cliffhanger and points to the Vault (big.js) */
+.tz{display:grid;gap:clamp(44px,8svh,92px);padding:clamp(48px,8svh,96px) var(--pad);background:var(--paper)}
+.tz-row{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);align-items:center;gap:clamp(24px,3.6vw,64px)}
+.tz-row.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr)}
+.tz-row.flip .big-film{order:2}
+.tz-copy h2{font:400 clamp(44px,5vw,92px)/.88 "Special Expanded",sans-serif;letter-spacing:-.065em;color:var(--black);text-wrap:balance}
+.tz-copy p{margin-top:20px;font:400 clamp(18px,1.45vw,25px)/1.34 Tinos,"Times New Roman",Times,serif;color:#2a3144;text-wrap:pretty}
+.tz-over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;padding:16px;text-align:center;background:#050a24b8;color:#fff;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+[data-big=hiretease] .tz-over{background:#050a24}
+.over .tz-over{opacity:1;visibility:visible}
+.over .big-snd{visibility:hidden}
+.tz-over p{max-width:18ch;font:400 clamp(24px,3.1vw,54px)/.95 "Special Expanded",sans-serif;letter-spacing:-.055em;text-wrap:balance}
+.tz-again{margin-top:18px;padding:8px 10px;background:none;color:#fff;font:600 16px/1 Special,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.tz :is(.bf-go,.tz-again):focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.tz-over :is(.bf-go,.tz-again):focus-visible{outline-color:#fff}
+@media (max-width:900px){.tz-row,.tz-row.flip{grid-template-columns:minmax(0,1fr);gap:22px}.tz-row.flip .big-film{order:0}.tz-over .bf-go{height:44px;margin-top:14px;padding:0 16px;font-size:15px}.tz-again{margin-top:8px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.tz-over{transition:none}}
